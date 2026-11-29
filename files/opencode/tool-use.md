@@ -57,8 +57,9 @@ three files, use `edit`.
 - A new worktree lacks the main checkout's untracked and ignored files
   (`.env`, virtualenvs, `node_modules`, local scripts and tests): symlink them
   from the main checkout before running checks.
-- Scratch files go in the session temp dir; delete the ones you created before
-  finishing.
+- Scratch files go in the session temp dir (`$TMPDIR/opencode/`), never bare
+  `$TMPDIR`, `/tmp` or `mktemp` (those prompt for access); delete the ones you
+  created before finishing.
 
 ## Side effects
 
