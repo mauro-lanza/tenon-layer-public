@@ -44,7 +44,7 @@
   },
   "git_panel": {
     "tree_view": false,
-    "group_by": "staging",
+    "group_by": "status",
     "dock": "left"
   },
   "minimap": {
@@ -94,7 +94,9 @@
       "model": "{{ ai_model }}"
     },
     "commit_message_model": { "provider": "copilot_chat", "model": "{{ ai_small_model }}" },
-    "thread_summary_model": { "provider": "copilot_chat", "model": "{{ ai_small_model }}" }
+    "thread_summary_model": { "provider": "copilot_chat", "model": "{{ ai_small_model }}" },
+    "inline_assistant_model": { "provider": "copilot_chat", "model": "{{ ai_small_model }}" },
+    "commit_message_instructions": "One line, imperative mood, no body."
   },
 
   // Telemetry
