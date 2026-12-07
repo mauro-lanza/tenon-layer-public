@@ -18,6 +18,10 @@ reviewable diffs, respect permissions and ignore rules, and fail loudly.
 Explore with parallel `read`/`grep`/`glob` calls. To test whether text exists, use
 `grep`, not an `edit` with identical old and new text.
 
+Read a file once per session; later use ranged reads. For files over ~400 lines,
+`grep` first and read only the needed range. Never re-read a file you just edited:
+the edit result confirms it.
+
 ## Shell
 
 Legitimate uses: `git`, `gh`, `make`, test runners, package managers, build tools,
@@ -33,16 +37,13 @@ does not mean the shell tool is off. One banned command anywhere in the call, in
 rejects the whole call. Follow the hint in the message. `Permission denied: shell`
 with no hint is a permission rule, not a policy hint, and rewording the command
 never helps:
-- Orchestrator: its shell allow-list is in `agents/orchestrator.md`. Anything else
-  local, including `cp`, `mv`, scripts and lint or test runs, goes to a worker with the
-  exact command.
+- Orchestrator: hand the command to a worker (see `agents/orchestrator.md`).
 - Any other agent: the command is not allow-listed. Switch to `glob`, `grep`,
   `read`, `edit` or `write` if one fits, otherwise tell the user which command
   needs approval.
 
 A denied command is not retried reworded, including with flags dropped (e.g.
-`--jq`). A denied command that mutates remote state (push, PR close, rerun,
-apply) is not handed to another agent either: ask the user.
+`--jq`).
 
 ## Scripts
 
@@ -53,18 +54,8 @@ match) and batching (tool calls run in parallel) are not reasons. Show the scrip
 then verify the result with `grep`/`read` rather than the exit code. For one to
 three files, use `edit`.
 
-## Worktrees and scratch files
+## Scratch files
 
-- Create a worktree only when parallel writers would share files or the user
-  asks. Use `worktree_create` (it lands in `../worktrees/<name>` next to the
-  repo), never `git worktree add` into `/tmp` or the session temp dir. Remove it
-  with `worktree_remove` once its changes are merged back; if its folder was
-  deleted by hand, run `git worktree prune`.
-- Brief a worker with the worktree's absolute path and have it run every
-  command there, not in the main checkout.
-- A new worktree lacks the main checkout's untracked and ignored files
-  (`.env`, virtualenvs, `node_modules`, local scripts and tests): symlink them
-  from the main checkout before running checks.
 - Scratch files go in the session temp dir (`$TMPDIR/opencode/`), never bare
   `$TMPDIR`, `/tmp` or `mktemp` (those prompt for access); delete the ones you
   created before finishing.

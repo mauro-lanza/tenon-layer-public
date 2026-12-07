@@ -1,4 +1,4 @@
-# Commits and PRs
+# Commits and branches
 
 ## Repo conventions win
 
@@ -13,6 +13,7 @@
 - Only add a body when a commit does something a reviewer could not infer
   from the diff (a breaking change, a non-obvious migration step).
 - Never commit scratch or migration scripts, logs or generated output unless asked.
+- Never add `Co-authored-by` trailers.
 - The shell hook enforces at most 25 words, no bullets, and a body only when it
   ends with a `Body-OK: <reason>` line.
 
@@ -32,14 +33,3 @@
 - Before rewriting history (rebase, squash), save `git rev-parse HEAD^{tree}`. Do
   not push if the final tree differs, unless the change was intended.
 
-## PR descriptions
-
-- Short and direct: what changed, in a few lines. Skip restating the diff,
-  narrating the exploration process, justifying each decision, or repeating the
-  commit list.
-- Only call out context the reviewer cannot get from the diff: breaking
-  changes, follow-up work, or a link to the issue/ticket.
-- After every push to a PR branch, refresh the title and description from the full
-  diff against base, not the last commit, and re-check facts (flags, thresholds,
-  behaviour) in code.
-- Never add `Co-authored-by` trailers.
