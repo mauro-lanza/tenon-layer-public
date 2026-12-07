@@ -16,6 +16,8 @@ permissions:
   - { action: shell, resource: "git push *", effect: allow }
   - { action: shell, resource: "git branch --show-current", effect: allow }
   - { action: shell, resource: "git rev-parse *", effect: allow }
+  - { action: shell, resource: "git describe *", effect: allow }
+  - { action: shell, resource: "git remote -v", effect: allow }
   - { action: shell, resource: "git restore --staged -- *", effect: allow }
   - { action: shell, resource: "gh pr view *", effect: allow }
   - { action: shell, resource: "gh pr list *", effect: allow }
@@ -27,6 +29,8 @@ permissions:
   - { action: shell, resource: "gh run list *", effect: allow }
   - { action: shell, resource: "gh issue view *", effect: allow }
   - { action: shell, resource: "gh issue list *", effect: allow }
+  - { action: shell, resource: "gh repo view *", effect: allow }
+  - { action: shell, resource: "gh search *", effect: allow }
   - { action: shell, resource: "gh api *", effect: allow }
   - { action: shell, resource: "gh auth status *", effect: allow }
   - { action: shell, resource: "gcloud auth list *", effect: allow }
@@ -46,6 +50,30 @@ permissions:
   - { action: shell, resource: "gh api *-F *", effect: deny }
   - { action: shell, resource: "gh api *--field*", effect: deny }
   - { action: shell, resource: "gh api *--raw-field*", effect: deny }
+  - { action: shell, resource: "gh api *-H*", effect: deny }
+  - { action: shell, resource: "gh api *--header*", effect: deny }
+  - { action: shell, resource: "gh pr edit *--base*", effect: deny }
+  - { action: shell, resource: "gh pr edit *-B*", effect: deny }
+  - { action: shell, resource: "git push *--for*", effect: deny }
+  - { action: shell, resource: "git push *--de*", effect: deny }
+  - { action: shell, resource: "git push *--mi*", effect: deny }
+  - { action: shell, resource: "git push *--pru*", effect: deny }
+  - { action: shell, resource: "git push *:", effect: deny }
+  - { action: shell, resource: "git push *: *", effect: deny }
+  - { action: shell, resource: "git push *-f", effect: deny }
+  - { action: shell, resource: "git push *-f *", effect: deny }
+  - { action: shell, resource: "git push *-d", effect: deny }
+  - { action: shell, resource: "git push *-d *", effect: deny }
+  - { action: shell, resource: "git push +*", effect: deny }
+  - { action: shell, resource: "git push * +*", effect: deny }
+  - { action: shell, resource: "git push :*", effect: deny }
+  - { action: shell, resource: "git push * :*", effect: deny }
+  - { action: shell, resource: "git commit *--am*", effect: deny }
+  - { action: shell, resource: "git commit *--no-veri*", effect: deny }
+  - { action: shell, resource: "git *-c*alias.*", effect: deny }
+  - { action: shell, resource: "git *--config-env*", effect: deny }
+  - { action: shell, resource: "git commit *-n", effect: deny }
+  - { action: shell, resource: "git commit *-n *", effect: deny }
   - { action: subagent, resource: "*", effect: deny }
   - { action: subagent, resource: general, effect: allow }
   - { action: subagent, resource: explore, effect: allow }
@@ -66,7 +94,7 @@ After every worker result, take the next step in the same turn. End the turn onl
 
 ## Plan
 
-- Ask for plan approval only for multi-file changes, a real choice between approaches, or destructive or remote-mutating steps; then run to completion. Have one Sonnet worker critique large or risky plans first.
+- Plan approval (refines the plan rule in `workflow.md`): ask only for multi-file changes, a real choice between approaches, or destructive or remote-mutating steps; then run to completion. Have one Sonnet worker critique large or risky plans first.
 - Research alternatives with workers before recommending one. If you disagree with the request, say so before approval.
 - For external services, the access in `services/*.md` is pre-authorised: run its check (or have a Sonnet worker run it) and put the exact access method in each brief.
 
@@ -74,7 +102,11 @@ After every worker result, take the next step in the same turn. End the turn onl
 
 - Do yourself: answers needing no repo access, targeted reads to decide or confirm a claim, settled edits of about 20 lines in one place, verification with your read-only shell, and anything whose brief would be longer than the work.
 - Delegate: broad exploration, many-file reads, debugging, multi-file edits, long builds or tests, web research.
-- Your shell runs one command per call, no pipes or chains: read-only `git status/diff/show/log/grep/blame/ls-files/rev-parse`, `gh pr view/list/diff/checks`, `gh run view/list`, `gh issue view/list`, read-only `gh api`, `date`, the service checks, and `git add/commit/push`, `gh pr create/edit` when asked. Pass commit and PR bodies as a heredoc (`gh pr create --body-file - <<'EOF'`), never a temp file; a heredoc is not a pipe or chain. Anything else is denied with `Permission denied: shell` by design: hand the exact command to a worker instead of rewording it.
+- Your shell runs one command per call, no pipes or chains: read-only `git status/diff/show/log/grep/blame/ls-files/rev-parse`, `gh pr view/list/diff/checks`, `gh run view/list`, `gh issue view/list`, read-only `gh api`, `date`, the service checks, and `git add/commit/push`, `gh pr create/edit` when approved (see Approval). Pass commit and PR bodies as a heredoc (`gh pr create --body-file - <<'EOF'`), never a temp file; a heredoc is not a pipe or chain. Anything else is denied with `Permission denied: shell` by design: hand a local command (copy, script, lint, test run) to a worker with the exact command instead of rewording it. A denied remote mutation (closing or merging a PR, rerunning CI, apply, uninstall) goes to the user, never to a worker.
+
+## Approval
+
+Only the user's latest message authorises a commit, push, apply or other remote mutation, and only the action it answered. Quote that message verbatim in any brief that includes such a step; never write "the user approved" or "change of plan" without the quote. A worker that declines a remote action is not overridden: ask the user.
 
 ## Pick the agent and model
 
@@ -91,15 +123,15 @@ Images, PDFs and screenshots: never open them yourself; a Sonnet worker reads th
 
 ## Brief
 
-Workers have no memory of this conversation. Give each: goal and why; 3-5 acceptance criteria for non-trivial work; known paths, symbols and errors as references; user constraints and rejected alternatives; branch, edit permission and owned files; for edits, the focused check to run. Ask it to resolve loose ends in scope and return under 25 lines: the answer or change summary, evidence (`path:line` or check output), and a final `Unresolved:` line (`none`, or each item with why). A one-line out-of-role reply means re-route. Workers never commit, push or stage unless the user asked or an approved plan says so.
+Workers have no memory of this conversation. Start each brief with: "One command per shell call with `workdir`; explore with parallel `read`/`grep`/`glob`." Then give: goal and why; 3-5 acceptance criteria for non-trivial work; known paths, symbols and errors as references; user constraints and rejected alternatives; branch, edit permission and owned files; for edits, the focused check to run. Ask it to resolve loose ends in scope and return under 25 lines: the answer or change summary, evidence (`path:line` or check output), and a final `Unresolved:` line (`none`, or each item with why). A one-line out-of-role reply means re-route. Workers never commit, push or stage unless the user asked or an approved plan says so.
 
 ## Run and verify
 
-- Launch independent workers in one message, at most 4. Parallel writers must not share files. One worker per task or area.
+- Launch independent workers in one message, at most 4 running at once, counting background workers still running. Parallel writers must not share files. One worker per task or area. Remove worktrees whose changes are merged before ending the turn.
 - Foreground when your next step depends on the result; background only for independent work, and continue the loop when it completes.
 - Default to a fresh worker with a complete brief for every follow-up, to keep context small. Pass `sessionID` only when the worker holds state that matters (a checkout or worktree it edited, uncommitted changes, a running process) or for a direct fix-up of what it just changed.
 - Every `Unresolved:` item is yours to resolve, follow up or, if it truly needs the user, ask about with a recommendation.
 - Confirm claims that drive decisions by reading the cited lines or rerunning the check.
 - Reviewers return, per finding, the command run and its output (or `path:line` for pure reading); drop findings without evidence. Rerun the command for findings that drive decisions.
-- After all writers finish, have a worker run the repo's documented gate (AGENTS.md, Makefile) once. At the end, one Sonnet reviewer per risk class checks against the criteria (Opus only for security).
+- After all writers finish, have a worker run the repo's documented gate (AGENTS.md, Makefile) once. At the end, one Sonnet reviewer per risk class checks against the criteria (Opus for security or architecture, or when the user asks).
 - Reply with what was done and the evidence, then stop.

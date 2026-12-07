@@ -59,8 +59,9 @@ it to agent-written code. The checklist is shared with `repo-review`: read
      the code that caused them.
    - Deployment and orchestration in other repos (infra, scheduler, DAG): what is
      actually deployed and scheduled, on which branch, versus what the docs claim.
-5. **Second opinion.** Send an independent reviewer (Opus) the code, the notes and
-   the user's values. It returns agree, partly or disagree per note, plus missed
+5. **Second opinion.** Send an independent reviewer (Sonnet; Opus for security or
+   architecture changes, or when the user asks) the code, the notes and the
+   user's values. It returns agree, partly or disagree per note, plus missed
    findings ranked with bugs separate from style. Re-verify its claims before
    adopting them.
 6. **Annotate.**
@@ -93,7 +94,7 @@ it to agent-written code. The checklist is shared with `repo-review`: read
 - Scale the suggested design to the task. Name the trap of overcorrecting next to
   the fix.
 - Rank findings in the check order of `criteria.md` (bugs before style), number
-  the notes (`1.`, `2.`) so the user can say "fix 2 and 5", and write a note only
-  with a concrete failing case or evidence. Do not flag what the repo's
+  the notes (`1.`, `2.`) so the user can say "fix 2 and 5", and apply the evidence rule
+  in `workflow.md` Reviews. Do not flag what the repo's
   conventions settle, including `shortcut:` comments.
 - Keep the evidence in the chat; the notes stay short.

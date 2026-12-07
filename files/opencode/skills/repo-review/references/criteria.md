@@ -12,8 +12,7 @@ steps), scale (state the load assumed, e.g. rows, requests per second), missing
 test, speed, lean (simplicity, per the sections below). Structural findings
 before cosmetic ones.
 
-- No concrete failing case or evidence (command plus output, or `path:line`), no
-  finding. Report few, high-conviction findings, not a long list.
+- Evidence rule: see `workflow.md` Reviews.
 - `shortcut: <limit>, <when to upgrade>` comments are recorded decisions, not
   findings. Skip them; repo-review may list them as a debt ledger and flags those
   missing an upgrade trigger.

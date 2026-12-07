@@ -15,6 +15,9 @@ Use the tool that exists. Do not reimplement it in bash, Python, or Node.
 A shell one-liner looking faster is not a reason: the dedicated tools give
 reviewable diffs, respect permissions and ignore rules, and fail loudly.
 
+Explore with parallel `read`/`grep`/`glob` calls. To test whether text exists, use
+`grep`, not an `edit` with identical old and new text.
+
 ## Shell
 
 Legitimate uses: `git`, `gh`, `make`, test runners, package managers, build tools,
@@ -22,19 +25,24 @@ and service CLIs (`bq`, `gcloud`, `terraform`, `docker`, `kubectl`). Passing a
 commit or PR body on stdin (`git commit -F -`, `gh pr create --body-file -`) is
 fine, as is `python -c` or `jq` to analyse CLI output.
 
-Set `workdir` instead of prefixing `cd dir &&`.
+Set `workdir` instead of prefixing `cd dir &&`. One command per call; do not chain
+`cd; ls; cat` to explore.
 
 A rejected shell call (`Shell call rejected by policy` or `Permission denied: shell`)
 does not mean the shell tool is off. One banned command anywhere in the call, including after `|`, `;` or `&&`,
 rejects the whole call. Follow the hint in the message. `Permission denied: shell`
 with no hint is a permission rule, not a policy hint, and rewording the command
 never helps:
-- Orchestrator: its shell allow-list is in `agents/orchestrator.md`. Anything else,
-  including `cp`, `mv`, scripts and lint or test runs, goes to a worker with the
+- Orchestrator: its shell allow-list is in `agents/orchestrator.md`. Anything else
+  local, including `cp`, `mv`, scripts and lint or test runs, goes to a worker with the
   exact command.
 - Any other agent: the command is not allow-listed. Switch to `glob`, `grep`,
   `read`, `edit` or `write` if one fits, otherwise tell the user which command
   needs approval.
+
+A denied command is not retried reworded, including with flags dropped (e.g.
+`--jq`). A denied command that mutates remote state (push, PR close, rerun,
+apply) is not handed to another agent either: ask the user.
 
 ## Scripts
 
@@ -66,6 +74,8 @@ three files, use `edit`.
 - Reads through `gcloud`, `gh`, `bq` or `terraform plan` are fine when auth is
   already set up. Ask before anything that mutates remote state, runs a long job
   against shared data, or restarts a server or process.
+- When a permitted destructive command fails, report it; never substitute a
+  manual `rm`/`sudo` equivalent.
 - Never kill a process you did not start.
 - A long or irreversible command that is not obviously correct gets a small test
   run first.

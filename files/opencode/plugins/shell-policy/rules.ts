@@ -32,6 +32,11 @@ const EDIT = "use the `edit` tool (or `write` for a whole file)"
 const SHELL_STDIN = "do not feed a script to a shell on stdin (pipe, heredoc, `-s`): write the commands as separate shell calls or run a script file"
 const PS_ENVIRONMENT = "ps with the `e` flag shows other processes' environment; drop it"
 const GH_API = "gh api is read-only here: GET requests only, no -f/-F/--input fields or graphql; ask the user or use a worker with approval for writes"
+const GH_API_HEADER = "gh api -H/--header is refused here (a header can override the method); drop it or ask the user to run the command"
+const GH_PR_BASE = "changing a PR's base branch (gh pr edit --base/-B) is not allowed; ask the user to do it"
+const PUSH = "force, delete, mirror and prune pushes and +refspec, :ref or ref: pushes are not allowed; push normally or ask the user to run it"
+const GIT_ALIAS = "defining git aliases or config from the environment on the command line (-c alias.*, --config-env) is not allowed; run the git command directly"
+const COMMIT = "git commit --amend and --no-verify/-n are not allowed; make a new commit and let the hooks run"
 const BACKGROUND = "run it with the shell tool's background option instead of `&` and a log redirect"
 const WORKTREE = "do not run `git worktree add`: use the `worktree_create` tool, which creates it in ../worktrees/<name> next to the repo (never in /tmp or the session temp dir)"
 
@@ -145,8 +150,12 @@ const ps: Rule = ({ args }) => {
 
 // gh api turns into a POST with -f/-F/--input; graphql needs -f too, so it is refused as well.
 // Only the separate `-X GET` / `--method GET` form is allowed: the permission globs cannot tell the joined forms apart.
-const ghApi: Rule = ({ args }) => {
-  if (args[0]?.text !== "api") return undefined
+// The header and --base checks match substrings anywhere, as broad as the `*-H*` / `*-B*` globs.
+const gh: Rule = ({ args }) => {
+  const texts = args.map((a) => a.text)
+  if (texts[0] === "pr" && texts[1] === "edit") return texts.some((t) => t.includes("--base") || t.includes("-B")) ? GH_PR_BASE : undefined
+  if (texts[0] !== "api") return undefined
+  if (texts.some((t) => t.includes("-H") || t.includes("--header"))) return GH_API_HEADER
   const fields: string[] = []
   for (let k = 1; k < args.length; k++) {
     const t = args[k].text
@@ -163,10 +172,11 @@ const ghApi: Rule = ({ args }) => {
 }
 
 const git: Rule = ({ args, heredoc }) => {
+  if (/-c.*alias\.|--config-env/.test(args.map((a) => a.text).join(" "))) return GIT_ALIAS
   let sub = -1
   for (let k = 0; k < args.length; k++) {
     const arg = args[k].text
-    if (["-C", "-c", "--git-dir", "--work-tree"].includes(arg)) k++
+    if (["-C", "-c", "--git-dir", "--work-tree", "--config-env"].includes(arg)) k++
     else if (!arg.startsWith("-")) {
       sub = k
       break
@@ -175,7 +185,13 @@ const git: Rule = ({ args, heredoc }) => {
   if (sub < 0) return undefined
   if (["log", "diff", "show"].includes(args[sub].text) && args.some((a) => a.text.includes("--output"))) return `git ${args[sub].text} --output writes a file: ${EDIT}`
   if (args[sub].text === "worktree" && args[sub + 1]?.text === "add") return WORKTREE
+  // The joined-text regexes mirror the permission globs; the per-argument ones add combined short flags (-uf, -an).
+  // git accepts unique prefixes of long options, so the shortest unambiguous prefix is matched (--for, --de, --mi, --pru, --am, --no-veri).
+  const tail = ` ${args.slice(sub + 1).map((a) => a.text).join(" ")}`
+  const short = (flags: RegExp) => args.slice(sub + 1).some((a) => flags.test(a.text))
+  if (args[sub].text === "push" && (/--for|--de|--mi|--pru|-[fd]( |$)| [+:]|:( |$)/.test(tail) || short(/^-[a-zA-Z]*[fd]/))) return PUSH
   if (args[sub].text !== "commit") return undefined
+  if (/--am|--no-veri|-n( |$)/.test(tail) || short(/^-[aqsuvS]*n/)) return COMMIT
 
   const messages: Word[] = []
   const rest = args.slice(sub + 1)
@@ -250,7 +266,7 @@ const RULES = new Map<string, Rule>(Object.entries({
   node,
   sh: shell,
   ps,
-  gh: ghApi,
+  gh,
   git,
 }))
 

@@ -368,7 +368,7 @@ for repo in ${repos[@]+"${repos[@]}"}; do
   if [[ $QUIET -eq 1 ]]; then
     repo_out=$( cd "$repo" && process_repo 2>&1 ) || repo_status=$?
     # ⚠ warnings, 🗑 deletions and ↻ near-misses are the whole point of the run.
-    if [[ $repo_status -ne 0 ]] || printf '%s\n' "$repo_out" | grep -qE '⚠|🗑|↻|^Error|^Warning'; then
+    if [[ $repo_status -ne 0 ]] || grep -qE '⚠|🗑|↻|^Error|^Warning' <<<"$repo_out"; then
       echo "═══ ${repo#"$BASE_DIR"/} ═══"
       printf '%s\n' "$repo_out"
       echo ""

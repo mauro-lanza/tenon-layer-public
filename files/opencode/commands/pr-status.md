@@ -2,7 +2,7 @@
 description: Read-only status of the current branch's PR
 ---
 
-One read-only pass on the current branch's PR: `gh pr view`, `gh pr checks`, and its review threads.
+One read-only pass on the current branch's PR: `gh pr view`, `gh pr checks`, and its review threads via `gh pr view --comments` (no `gh api graphql -f`). If thread resolution state is not visible, say it must be checked in the UI.
 
 Report in this order:
 1. Merge conflicts with base.

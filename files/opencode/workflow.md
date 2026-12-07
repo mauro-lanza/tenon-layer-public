@@ -4,8 +4,12 @@
 
 - Answer the question asked. "Only X" means only X. "Options" or "don't change
   yet" means no edits.
-- Proceed with the obvious continuation without asking. Ask only before
+- Proceed with the obvious continuation without asking (a bug report is not one;
+  see below). Ask only before
   destructive, remote-mutating or genuinely ambiguous steps.
+- A bug report, or a message that only clarifies content, is not approval to fix,
+  commit or push: diagnose, propose, ask. An approval covers only the action it
+  answered.
 - Non-trivial multi-step work: write a short plan with 3-5 checkable acceptance
   criteria, get it approved once, then run to completion. Stop only for
   destructive or remote-mutating steps the plan does not cover, or when a
@@ -13,7 +17,8 @@
 - Check what is cheaply checkable before replying. Mark as unverified only claims
   that matter and could not be checked. Say how you measured anything you report
   (benchmarks, counts, timings): what limits the number, whether it repeats, and
-  whether the work actually ran.
+  whether the work actually ran. Never say a check passed if you edited anything
+  after that run.
 - Before reporting a blocker, try the authenticated CLIs and APIs available and
   say what you tried. `services/*.md` records how each service is accessed and
   checked; use it instead of probing.
@@ -27,7 +32,7 @@
   before redoing work.
 - Performance work tries the cheapest first: don't do it, don't redo it (cache),
   do less, do it later, do it concurrently, then make it cheaper. Tuning loops
-  change one thing per measurement, keep or revert, and set a minimum number of
+  change one thing per measurement, keep or revert, and make at least 3
   attempts before calling a win.
 - Warn before starting an action expected to take more than a few minutes.
 - Do not volunteer warnings about things already declared out of scope or
@@ -41,6 +46,8 @@
 - Do the whole pass up front. A second "check again" should find nothing new.
 - Re-verify findings before fixing them. Drop what the evidence refutes, and
   separate pre-existing issues from newly introduced ones.
+- No concrete failing case or evidence (command plus output, or `path:line`), no
+  finding. Report few, high-conviction findings, not a long list.
 - Say which diff you reviewed: staged, unstaged, or branch against base.
 - When the code is deployed, check its logs and metrics; evidence from real runs
   outranks reading the code.
