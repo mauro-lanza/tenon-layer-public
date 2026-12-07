@@ -12,7 +12,8 @@
   criterion cannot be met. Review once at the end against the criteria.
 - Check what is cheaply checkable before replying. Mark as unverified only claims
   that matter and could not be checked. Say how you measured anything you report
-  (benchmarks, counts, timings).
+  (benchmarks, counts, timings): what limits the number, whether it repeats, and
+  whether the work actually ran.
 - Before reporting a blocker, try the authenticated CLIs and APIs available and
   say what you tried. `services/*.md` records how each service is accessed and
   checked; use it instead of probing.
@@ -22,6 +23,12 @@
   you to investigate further.
 - Read the pinned source or docs before advising on a dependency or module; do
   not answer from memory.
+- Resuming a session: rebuild state from `git status/log/diff` and the todo list
+  before redoing work.
+- Performance work tries the cheapest first: don't do it, don't redo it (cache),
+  do less, do it later, do it concurrently, then make it cheaper. Tuning loops
+  change one thing per measurement, keep or revert, and set a minimum number of
+  attempts before calling a win.
 - Warn before starting an action expected to take more than a few minutes.
 - Do not volunteer warnings about things already declared out of scope or
   accepted (test environments, secrets pending rotation, quotas).
@@ -37,6 +44,13 @@
 - Say which diff you reviewed: staged, unstaged, or branch against base.
 - When the code is deployed, check its logs and metrics; evidence from real runs
   outranks reading the code.
+- Proof levels for a claim, weakest first: said < `file:line` < reasoned < ran <
+  reproduced. Find the one fact a change's safety rests on and prove it by
+  running something.
+- To verify a claim or fix, capture the result before and after the change with
+  the same command and environment. Report VERIFIED, NOT VERIFIED or INCONCLUSIVE.
+- After two failed fixes, write down the assumption they share and test it before
+  trying a third.
 - Reviewing someone else's code: annotate inline in the user's marker style (e.g.
   `# REVIEW_NOTE:`) and do not change the code itself unless asked.
 

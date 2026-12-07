@@ -29,6 +29,8 @@
 - Leave changes unstaged unless asked to stage. If the user staged changes to
   review, keep further edits unstaged so they can diff them.
 - Do not commit, push, tag or merge unless asked.
+- Before rewriting history (rebase, squash), save `git rev-parse HEAD^{tree}`. Do
+  not push if the final tree differs, unless the change was intended.
 
 ## PR descriptions
 

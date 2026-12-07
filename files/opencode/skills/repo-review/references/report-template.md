@@ -12,14 +12,20 @@ Baseline: <gate result, size in files/lines>
 | # | Pri | Type | Finding | Where | Evidence | Fix | Effort |
 |---|-----|------|---------|-------|----------|-----|--------|
 
-Pri: must / should / nice, ordered by impact. Type: bug, delete, structure,
-naming, docs, tooling. Gate not run or partly run: say so in Baseline.
+Pri: must / should / nice, ordered by impact. Type: bug, risk, scale, test,
+speed, delete, structure, naming, docs, tooling. Numbers are stable so the user
+can say "fix 2 and 5". Gate not run or partly run: say so in Baseline.
 Dropped after re-verification: <n>, <one line why>; settled-by-repo: <list>
 Pre-existing vs introduced: <split, for diffs and PRs>
 Out of scope (not touched): <list>
+Debt ledger (optional): <`shortcut:` comments, one line each; flag those with no upgrade trigger>
+Verdict: <approve / approve with changes / block. Blocks: <numbers that must be fixed>. Optional: <numbers>>
+Not checked: <what was not run or read, and why>
 ```
 
-For PR reviews, give the table as file:line comments instead.
+Order findings by the check order in `criteria.md`. For PR reviews, give the
+table as numbered `file:line` comments instead, and close the summary with the
+same `Verdict:` and `Not checked:` lines.
 
 ## Restructure options
 

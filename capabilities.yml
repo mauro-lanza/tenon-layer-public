@@ -120,6 +120,12 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/skills/pr-review/SKILL.md"
       - src: opencode/skills/slack-triage/SKILL.md
         dest: "{{ home_dir }}/.config/opencode/skills/slack-triage/SKILL.md"
+      - src: opencode/commands/correct.md
+        dest: "{{ home_dir }}/.config/opencode/commands/correct.md"
+      - src: opencode/commands/reflect.md
+        dest: "{{ home_dir }}/.config/opencode/commands/reflect.md"
+      - src: opencode/commands/pr-status.md
+        dest: "{{ home_dir }}/.config/opencode/commands/pr-status.md"
   - id: act
     desc: "Run GitHub Actions locally (act)"
     packages:

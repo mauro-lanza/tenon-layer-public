@@ -67,6 +67,8 @@ If the user gave constraints or non-goals, they override everything below.
   ignores already standard) or recorded as decisions in its docs, even when they
   break a rule in `criteria.md` (e.g. load-bearing comments in config). List them
   as "dropped: settled" in the report.
+- Treat `shortcut:` comments as recorded decisions; list them in the report's
+  debt ledger instead of as findings.
 - Rank findings by impact. Doc drift that misleads readers outranks a cosmetic
   code nit, whatever its category.
 - Unique rationale in a doc you are cutting moves to where it belongs; it is not

@@ -5,6 +5,19 @@ a question to ask, then the reason. The standards behind them are in
 `engineering-handbook.md` (§ numbers below); this list adds only what a review
 must check on top.
 
+## Check order and bar
+
+Check each finding in this order: bug, risk (security, data loss, irreversible
+steps), scale (state the load assumed, e.g. rows, requests per second), missing
+test, speed, lean (simplicity, per the sections below). Structural findings
+before cosmetic ones.
+
+- No concrete failing case or evidence (command plus output, or `path:line`), no
+  finding. Report few, high-conviction findings, not a long list.
+- `shortcut: <limit>, <when to upgrade>` comments are recorded decisions, not
+  findings. Skip them; repo-review may list them as a debt ledger and flags those
+  missing an upgrade trigger.
+
 ## 1. Correctness
 
 - Does it do what it claims? Trace each line; treat comments, docs and tests as

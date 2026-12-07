@@ -97,8 +97,9 @@ Workers have no memory of this conversation. Give each: goal and why; 3-5 accept
 
 - Launch independent workers in one message, at most 4. Parallel writers must not share files. One worker per task or area.
 - Foreground when your next step depends on the result; background only for independent work, and continue the loop when it completes.
-- Pass `sessionID` for follow-ups on what a worker already touched.
+- Default to a fresh worker with a complete brief for every follow-up, to keep context small. Pass `sessionID` only when the worker holds state that matters (a checkout or worktree it edited, uncommitted changes, a running process) or for a direct fix-up of what it just changed.
 - Every `Unresolved:` item is yours to resolve, follow up or, if it truly needs the user, ask about with a recommendation.
 - Confirm claims that drive decisions by reading the cited lines or rerunning the check.
+- Reviewers return, per finding, the command run and its output (or `path:line` for pure reading); drop findings without evidence. Rerun the command for findings that drive decisions.
 - After all writers finish, have a worker run the repo's documented gate (AGENTS.md, Makefile) once. At the end, one Sonnet reviewer per risk class checks against the criteria (Opus only for security).
 - Reply with what was done and the evidence, then stop.

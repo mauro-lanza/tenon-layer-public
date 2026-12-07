@@ -70,6 +70,8 @@ agent-written code and add guards specific to agents.
   self-evident. A docstring longer than the function body is a smell, except in
   code written to teach an idea (an algorithm, a domain model), where it carries
   the idea the code depends on.
+- A deliberate shortcut gets a comment `shortcut: <limit>, <when to upgrade>` so
+  it can be found later.
 - Re-read your own comments before finishing; they come out long. Cut each to the
   why.
 - A comment that a refactor would silently make wrong should not have been written.
@@ -87,5 +89,10 @@ agent-written code and add guards specific to agents.
 ## Refactoring
 
 - Preserve behaviour unless removing it was the point. Verify it, do not assume it.
+- Before moving structure, pin current behaviour with a test, snapshot or
+  comparison script; type checks and lint are not a pin.
 - Terse rewrites are where edge cases die. Re-check null/empty/missing handling in
   every condition you compress.
+- Grep every caller before changing shared code. Fix a cause once in the shared
+  code, not per call site. Code that is moved or merged keeps its error handling
+  and validation.

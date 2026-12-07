@@ -81,7 +81,9 @@ it to agent-written code. The checklist is shared with `repo-review`: read
      operations issues as their own themes.
    - Questions that need a product or team decision (time zones, retry policy) go
      in a separate list for the meeting, not in the code.
-   - End with a pointer to the inline notes.
+   - End with a pointer to the inline notes, then `Verdict:` (what blocks approval
+     versus what is optional, by note number) and `Not checked:`
+     (format in `../repo-review/references/report-template.md`).
 
 ## Rules
 
@@ -90,5 +92,8 @@ it to agent-written code. The checklist is shared with `repo-review`: read
   `gh`.
 - Scale the suggested design to the task. Name the trap of overcorrecting next to
   the fix.
-- Rank findings; bugs before style. Do not flag what the repo's conventions settle.
+- Rank findings in the check order of `criteria.md` (bugs before style), number
+  the notes (`1.`, `2.`) so the user can say "fix 2 and 5", and write a note only
+  with a concrete failing case or evidence. Do not flag what the repo's
+  conventions settle, including `shortcut:` comments.
 - Keep the evidence in the chat; the notes stay short.
