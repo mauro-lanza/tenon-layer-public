@@ -13,4 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+      - run: brew install shellcheck
       - run: ./scripts/check.sh
