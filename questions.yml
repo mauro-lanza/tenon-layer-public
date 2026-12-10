@@ -2,18 +2,18 @@
 # Schema, machine tier and `validate` rules: engine docs/architecture.md, "The question model".
 
 questions:
-  # No default: an adopter is asked outright; private layers override by id.
+  # Defaults come from the gh login (engine docs/architecture.md, "The question model").
   - id: git-name
     type: text
     desc: "Git user.name"
-    default: ""
+    default: "{{ github_name }}"
     set_var: git_user_name
     validate: "^.+$"
 
   - id: git-email
     type: text
     desc: "Git user.email"
-    default: ""
+    default: "{{ github_noreply_email }}"
     set_var: git_user_email
     # Loose on purpose: catches typos and empty answers, not RFC 5322.
     validate: "^[^ @]+@[^ @]+\\.[^ @]+$"
