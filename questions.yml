@@ -23,10 +23,8 @@ questions:
     type: select
     desc: "Default editor (git core.editor and $EDITOR)"
     default: zed
+    options_from: editors
     options:
-      - value: zed
-        desc: "Zed"
-        implies: [zed]
       - value: none
         desc: "Leave unmanaged — respect whatever $EDITOR is already set to"
 

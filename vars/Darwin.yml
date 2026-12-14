@@ -15,8 +15,12 @@ packages_baseline:
   cask:
   - font-meslo-lg-nerd-font
   - rectangle
-git_editor: '{{ {''zed'': ''zed --wait'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
-editor_command: '{{ {''zed'': ''zed'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
+editors:
+- id: zed
+  label: Zed
+  git_editor: zed --wait
+  editor_command: zed
+  capability: zed
 packages_cask_adopt:
 - discord
 - firefox

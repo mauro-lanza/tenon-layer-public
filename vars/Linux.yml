@@ -11,8 +11,12 @@ packages_baseline:
   - zsh-syntax-highlighting
   - zsh-theme-powerlevel10k
 # Arch's zed package installs the binary as zeditor
-git_editor: '{{ {''zed'': ''zeditor --wait'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
-editor_command: '{{ {''zed'': ''zeditor'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
+editors:
+- id: zed
+  label: Zed
+  git_editor: zeditor --wait
+  editor_command: zeditor
+  capability: zed
 shell_login_shell: /usr/bin/zsh
 zsh_theme: /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 # syntax highlighting last
