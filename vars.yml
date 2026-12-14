@@ -1,53 +1,38 @@
----
-# Baseline values for the engine's roles on every platform. Lists append across
-# layers; scalars are overridden by higher priority. Platform-only values (Homebrew
-# lists, macOS defaults, paths that differ) live in vars/<platform>.yml.
-
-# The prompt config sits in `configs/` because the zshrc snippet glob is non-recursive (loads after the theme).
 shell_config_files:
-  - key: zshrc
-    dest: "{{ home_dir }}/.zshrc"
-    backup: true
-  - key: p10k.zsh
-    dest: "{{ home_dir }}/.zsh/configs/p10k.zsh"
-
-# ─── git (git role) ──────────────────────────────────────────────────────────
+- key: zshrc
+  dest: '{{ home_dir }}/.zshrc'
+  backup: true
+# configs/ because the zshrc snippet glob is non-recursive; the prompt config loads after the theme
+- key: p10k.zsh
+  dest: '{{ home_dir }}/.zsh/configs/p10k.zsh'
 git_default_branch: main
 zsh_env:
-  CHECK_MERGED_BRANCHES_BASE_DIR: "{{ repositories_base_dir | expanduser }}"
+- name: CHECK_MERGED_BRANCHES_BASE_DIR
+  value: '{{ repositories_base_dir | expanduser }}'
 git_config_sections:
-  pull:
-    rebase: "true"
-  fetch:
-    prune: "true"
-  push:
-    autoSetupRemote: "true"
-  rerere:
-    enabled: "true"
+- section: pull
+  option: rebase
+  value: 'true'
+- section: fetch
+  option: prune
+  value: 'true'
+- section: push
+  option: autoSetupRemote
+  value: 'true'
+- section: rerere
+  option: enabled
+  value: 'true'
 git_global_gitignore_entries:
-  - .DS_Store
-  - "*.pyc"
-  - __pycache__/
-  - .env
-  - .venv/
-  - venv/
-  - .idea/
-  - .vscode/
-
-# ─── Shared values consumed by config TEMPLATES ──────────────────────────────
-# Read by templates, not by other vars (layer vars cannot reference each other).
-
-# Bare model ids, shared by the opencode and zed templates (and other layers' editor templates); each adds its own provider prefix.
-ai_model: "claude-sonnet-5.5"
-
-# Short generations (titles, commit messages, summaries) don't need the default model.
-ai_small_model: "claude-haiku-5.5"
-
-# Mono variant: p10k's icon padding assumes one-cell icons. Read by the zed template and other layers' editor templates.
-terminal_font_family: "MesloLGS Nerd Font Mono"
-
-# Extra opencode permission rules, appended after the built-in allow rules and before the deny rules.
-opencode_permissions_extra: []
-
-# Extra rules for the orchestrator agent's allow-list.
-orchestrator_permissions_extra: []
+- '*.pyc'
+- .DS_Store
+- .env
+- .idea/
+- .venv/
+- .vscode/
+- __pycache__/
+- venv/
+ai_model: claude-sonnet-5.5
+ai_small_model: claude-haiku-5.5
+terminal_font_family: MesloLGS Nerd Font Mono
+opencode_permissions: []
+orchestrator_permissions: []

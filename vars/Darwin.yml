@@ -1,223 +1,181 @@
----
-# macOS-only values, merged after vars.yml on Darwin only. Same rules: lists
-# append across layers, scalars are overridden by higher priority.
-
-# ─── Packages (packages role) ────────────────────────────────────────────────
-# git/gh/yq/uv are also bootstrap prerequisites; listing them keeps them drift-managed.
-# `ansible` is absent on purpose: the engine runs its own pinned ansible-core.
 packages_baseline:
   brew:
-    - git
-    - gh
-    - jq
-    - gnupg
-    - uv
-    - pre-commit
-    - tree
-    - yq
-    # files/shell/20-aliases derives its python command from this entry.
-    - python@3.14
-    - powerlevel10k
-    - zsh-autosuggestions
-    - zsh-fast-syntax-highlighting
+  - gh
+  - git
+  - gnupg
+  - jq
+  - powerlevel10k
+  - pre-commit
+  - python@3.14
+  - tree
+  - uv
+  - yq
+  - zsh-autosuggestions
+  - zsh-fast-syntax-highlighting
   cask:
-    - rectangle
-    # files/p10k.zsh uses nerdfont-v3 icons; this is also the terminal font (terminal_font_family) and must be selected in your terminal profile once.
-    - font-meslo-lg-nerd-font
-
-# ─── Editor (git core.editor, $EDITOR); keyed by the `editor` answer ─────────
-git_editor: "{{ {'zed': 'zed --wait', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
-editor_command: "{{ {'zed': 'zed', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
-
-# Casks safe to `--adopt`; protected-payload casks can lose the existing app on failure.
-packages_cask_adopt:
+  - font-meslo-lg-nerd-font
   - rectangle
-  - firefox
-  - discord
-  - spotify
-
-# ─── zsh (read by templates/zshrc.j2 and files/shell/00-path.zsh.j2) ─────────
-zsh_theme: "{{ homebrew_prefix }}/share/powerlevel10k/powerlevel10k.zsh-theme"
-# Sourced in order: autosuggestions first, syntax highlighting LAST.
+git_editor: '{{ {''zed'': ''zed --wait'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
+editor_command: '{{ {''zed'': ''zed'', ''none'': ''''}.get(tenon_answers.editor | default(''''), '''') }}'
+packages_cask_adopt:
+- discord
+- firefox
+- rectangle
+- spotify
+zsh_theme: '{{ homebrew_prefix }}/share/powerlevel10k/powerlevel10k.zsh-theme'
+# syntax highlighting last
 zsh_plugins:
-  - "{{ homebrew_prefix }}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-  - "{{ homebrew_prefix }}/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
-# Prepended to PATH (behind ~/.local/bin, which always wins).
+- path: '{{ homebrew_prefix }}/share/zsh-autosuggestions/zsh-autosuggestions.zsh'
+- path: '{{ homebrew_prefix }}/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh'
 zsh_path_prepend:
-  - "{{ homebrew_prefix }}/bin"
-  - "{{ homebrew_prefix }}/sbin"
+- path: '{{ homebrew_prefix }}/bin'
+- path: '{{ homebrew_prefix }}/sbin'
 zsh_env:
-  # Homebrew: disable anonymous analytics collection
-  HOMEBREW_NO_ANALYTICS: "1"
-
-# ─── Scheduled jobs (scheduled_agents role, launchd) ─────────────────────────
-# Needs check-merged-branches; runs after the network is back from wake. --auto-delete is required because a LaunchAgent has no terminal.
+- name: HOMEBREW_NO_ANALYTICS
+  value: '1'
 scheduled_agents:
-  - label: com.tenon.branch-cleanup
-    program: "{{ home_dir }}/.local/bin/check_merged_branches"
-    args:
-      - --all-repos
-      - --auto-delete
-      - --quiet
-      - --base-dir
-      - "{{ repositories_base_dir | expanduser }}"
-    hour: 11
-    minute: 15
-    requires_capability: check-merged-branches
-
-# ─── macOS system defaults (macos role) ──────────────────────────────────────
-# Native YAML types (not strings) for osx_defaults idempotency.
+- label: com.tenon.branch-cleanup
+  program: '{{ home_dir }}/.local/bin/check_merged_branches'
+  args:
+  - --all-repos
+  - --auto-delete
+  - --quiet
+  - --base-dir
+  - '{{ repositories_base_dir | expanduser }}'
+  hour: 11
+  minute: 15
+  requires_capability: check-merged-branches
 macos_defaults:
-  - domain: NSGlobalDomain          # Finder: show all file extensions
-    key: AppleShowAllExtensions
-    type: bool
-    value: true
-    notify: Restart Dock and Finder
-  - domain: com.apple.dock          # Dock: hide recent apps
-    key: show-recents
-    type: bool
-    value: false
-    notify: Restart Dock and Finder
-  - domain: com.apple.dock          # Dock: icon size (float — matches defaults(1))
-    key: tilesize
-    type: float
-    value: 32
-    notify: Restart Dock and Finder
-  - domain: com.apple.finder        # Finder: new window opens home folder
-    key: NewWindowTarget
-    type: string
-    value: PfHm
-    notify: Restart Dock and Finder
-  - domain: com.apple.finder
-    key: NewWindowTargetPath
-    type: string
-    value: "file://{{ home_dir }}/"
-    notify: Restart Dock and Finder
-  # `int`, not `bool`: macOS stores it as an integer and osx_defaults refuses to change a key's type.
-  - domain: com.apple.AppleMultitouchTrackpad         # Trackpad: tap to click
-    key: Clicking
-    type: int
-    value: 1
-  - domain: com.apple.driver.AppleBluetoothMultitouch.trackpad
-    key: Clicking
-    type: int
-    value: 1
-  # Also `int`, not `bool`.
-  - domain: com.apple.AppleMultitouchTrackpad         # Trackpad: tap-drag
-    key: Dragging
-    type: int
-    value: 1
-  - domain: com.apple.driver.AppleBluetoothMultitouch.trackpad
-    key: Dragging
-    type: int
-    value: 1
-
-  # ─── Keyboard & text ───
-  # Double-space period fights with code and terminal input.
-  - domain: NSGlobalDomain
-    key: NSAutomaticPeriodSubstitutionEnabled
-    type: bool
-    value: false
-
-  # ─── Mouse ───
-  # Default OneButton leaves no context-menu click.
-  - domain: com.apple.driver.AppleBluetoothMultitouch.mouse
-    key: MouseButtonMode
-    type: string
-    value: TwoButton
-
-  # ─── Window management ───
-  # Rectangle owns window layout; two tilers would compete.
-  - domain: com.apple.WindowManager                   # tile on drag to screen edge
-    key: EnableTilingByEdgeDrag
-    type: bool
-    value: false
-  - domain: com.apple.WindowManager                   # hold Option to tile
-    key: EnableTilingOptionAccelerator
-    type: bool
-    value: false
-  - domain: com.apple.WindowManager                   # tile on drag to top edge
-    key: EnableTopTilingByEdgeDrag
-    type: bool
-    value: false
-
-  # ─── Hot corners ───
-  # Each corner needs its modifier declared, or it fires only while a modifier is held.
-  # Action codes: 1 = disabled, 2 = Mission Control, 14 = Quick Note.
-  - domain: com.apple.dock                            # top-left: Mission Control
-    key: wvous-tl-corner
-    type: int
-    value: 2
-    notify: Restart Dock and Finder
-  - domain: com.apple.dock
-    key: wvous-tl-modifier
-    type: int
-    value: 0
-    notify: Restart Dock and Finder
-  # Quick Note (14) is the default here and fires on cursor overshoot.
-  - domain: com.apple.dock                            # bottom-right: disabled
-    key: wvous-br-corner
-    type: int
-    value: 1
-    notify: Restart Dock and Finder
-  - domain: com.apple.dock
-    key: wvous-br-modifier
-    type: int
-    value: 0
-    notify: Restart Dock and Finder
-
-  # ─── Dock ───
-  - domain: com.apple.dock          # don't enter Mission Control on top-edge drag
-    key: enterMissionControlByTopWindowDrag
-    type: bool
-    value: false
-    notify: Restart Dock and Finder
-
-  # ─── Finder ───
-  - domain: com.apple.finder        # default to icon view in new windows
-    key: FXPreferredViewStyle
-    type: string
-    value: icnv
-    notify: Restart Dock and Finder
-  - domain: com.apple.finder        # folders sort above loose files
-    key: _FXSortFoldersFirst
-    type: bool
-    value: true
-    notify: Restart Dock and Finder
-
-  # ─── Menu bar ───
-  - domain: com.apple.menuextra.clock
-    key: ShowSeconds
-    type: bool
-    value: true
-  - domain: com.apple.menuextra.clock
-    key: IsAnalog
-    type: bool
-    value: false
-  # ByHost preference: without `host: currentHost` it writes the wrong plist.
-  - domain: com.apple.controlcenter
-    key: BatteryShowPercentage
-    type: bool
-    value: false
-    host: currentHost
-
-# Applied only when the app is installed.
+- domain: NSGlobalDomain
+  key: AppleShowAllExtensions
+  type: bool
+  value: true
+  notify: Restart Dock and Finder
+- domain: com.apple.dock
+  key: show-recents
+  type: bool
+  value: false
+  notify: Restart Dock and Finder
+- domain: com.apple.dock
+  key: tilesize
+  type: float
+  value: 32
+  notify: Restart Dock and Finder
+- domain: com.apple.finder
+  key: NewWindowTarget
+  type: string
+  value: PfHm
+  notify: Restart Dock and Finder
+- domain: com.apple.finder
+  key: NewWindowTargetPath
+  type: string
+  value: file://{{ home_dir }}/
+  notify: Restart Dock and Finder
+# trackpad keys are int, not bool: osx_defaults refuses to change a key's type
+- domain: com.apple.AppleMultitouchTrackpad
+  key: Clicking
+  type: int
+  value: 1
+- domain: com.apple.driver.AppleBluetoothMultitouch.trackpad
+  key: Clicking
+  type: int
+  value: 1
+- domain: com.apple.AppleMultitouchTrackpad
+  key: Dragging
+  type: int
+  value: 1
+- domain: com.apple.driver.AppleBluetoothMultitouch.trackpad
+  key: Dragging
+  type: int
+  value: 1
+- domain: NSGlobalDomain
+  key: NSAutomaticPeriodSubstitutionEnabled
+  type: bool
+  value: false
+- domain: com.apple.driver.AppleBluetoothMultitouch.mouse
+  key: MouseButtonMode
+  type: string
+  value: TwoButton
+# Rectangle owns window layout; two tilers would compete
+- domain: com.apple.WindowManager
+  key: EnableTilingByEdgeDrag
+  type: bool
+  value: false
+- domain: com.apple.WindowManager
+  key: EnableTilingOptionAccelerator
+  type: bool
+  value: false
+- domain: com.apple.WindowManager
+  key: EnableTopTilingByEdgeDrag
+  type: bool
+  value: false
+# Each corner needs its modifier declared or it fires only while one is held; actions: 1 disabled, 2 Mission Control, 14 Quick Note
+- domain: com.apple.dock
+  key: wvous-tl-corner
+  type: int
+  value: 2
+  notify: Restart Dock and Finder
+- domain: com.apple.dock
+  key: wvous-tl-modifier
+  type: int
+  value: 0
+  notify: Restart Dock and Finder
+# Quick Note (14) is the default here and fires on cursor overshoot
+- domain: com.apple.dock
+  key: wvous-br-corner
+  type: int
+  value: 1
+  notify: Restart Dock and Finder
+- domain: com.apple.dock
+  key: wvous-br-modifier
+  type: int
+  value: 0
+  notify: Restart Dock and Finder
+- domain: com.apple.dock
+  key: enterMissionControlByTopWindowDrag
+  type: bool
+  value: false
+  notify: Restart Dock and Finder
+- domain: com.apple.finder
+  key: FXPreferredViewStyle
+  type: string
+  value: icnv
+  notify: Restart Dock and Finder
+- domain: com.apple.finder
+  key: _FXSortFoldersFirst
+  type: bool
+  value: true
+  notify: Restart Dock and Finder
+- domain: com.apple.menuextra.clock
+  key: ShowSeconds
+  type: bool
+  value: true
+- domain: com.apple.menuextra.clock
+  key: IsAnalog
+  type: bool
+  value: false
+# ByHost preference: without `host: currentHost` it writes the wrong plist
+- domain: com.apple.controlcenter
+  key: BatteryShowPercentage
+  type: bool
+  value: false
+  host: currentHost
 macos_conditional_defaults:
-  - app: /Applications/Rectangle.app
-    defaults:
-      - domain: com.knollsoft.Rectangle
-        key: launchOnLogin
-        type: bool
-        value: true
-      - domain: com.knollsoft.Rectangle
-        key: hideMenubarIcon
-        type: bool
-        value: true
-      - domain: com.knollsoft.Rectangle
-        key: allowAnyShortcut
-        type: bool
-        value: true
-      - domain: com.knollsoft.Rectangle
-        key: alternateDefaultShortcuts
-        type: bool
-        value: true
+- app: /Applications/Rectangle.app
+  defaults:
+  - domain: com.knollsoft.Rectangle
+    key: launchOnLogin
+    type: bool
+    value: true
+  - domain: com.knollsoft.Rectangle
+    key: hideMenubarIcon
+    type: bool
+    value: true
+  - domain: com.knollsoft.Rectangle
+    key: allowAnyShortcut
+    type: bool
+    value: true
+  - domain: com.knollsoft.Rectangle
+    key: alternateDefaultShortcuts
+    type: bool
+    value: true
