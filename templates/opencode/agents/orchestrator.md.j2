@@ -33,7 +33,7 @@ permissions:
   - { action: shell, resource: "gh search *", effect: allow }
   - { action: shell, resource: "gh api *", effect: allow }
   - { action: shell, resource: "gh auth status *", effect: allow }
-{% for rule in orchestrator_permissions_extra %}
+{% for rule in orchestrator_permissions %}
   - { action: {{ rule.action }}, resource: "{{ rule.resource }}", effect: {{ rule.effect }} }
 {% endfor %}
   - { action: shell, resource: "date*", effect: allow }
