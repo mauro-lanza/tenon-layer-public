@@ -20,11 +20,6 @@ capabilities:
       brew: shellcheck
       pacman: shellcheck
     adopt_if_present: "{{ homebrew_prefix }}/bin/shellcheck"
-  - id: tfenv
-    desc: "Terraform version manager (tfenv)"
-    packages:
-      brew: tfenv
-    adopt_if_present: "{{ homebrew_prefix }}/bin/tfenv"
   - id: docker-cli
     desc: "Docker CLI + Buildx + Compose"
     packages:
@@ -37,19 +32,10 @@ capabilities:
     desc: "Podman with docker-compatible CLI and compose"
     packages:
       pacman: podman-docker podman-compose
-  # Keg-only, so `mysql_config` is not on PATH; see the README for the build recipe.
-  - id: mariadb-connector-c
-    desc: "MariaDB/MySQL C client library (build dep for mysqlclient; keg-only)"
-    packages:
-      brew: mariadb-connector-c
   - id: fswatch
     desc: "File system watcher (fswatch)"
     packages:
       brew: fswatch
-  - id: terraform-docs
-    desc: "Terraform documentation generator"
-    packages:
-      brew: terraform-docs
   - id: opencode
     desc: "OpenCode CLI"
     packages:
@@ -118,18 +104,12 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/skills/repo-review/references/report-template.md"
       - src: opencode/skills/pr-review/SKILL.md
         dest: "{{ home_dir }}/.config/opencode/skills/pr-review/SKILL.md"
-      - src: opencode/skills/slack-triage/SKILL.md
-        dest: "{{ home_dir }}/.config/opencode/skills/slack-triage/SKILL.md"
       - src: opencode/commands/correct.md
         dest: "{{ home_dir }}/.config/opencode/commands/correct.md"
       - src: opencode/commands/reflect.md
         dest: "{{ home_dir }}/.config/opencode/commands/reflect.md"
       - src: opencode/commands/pr-status.md
         dest: "{{ home_dir }}/.config/opencode/commands/pr-status.md"
-  - id: act
-    desc: "Run GitHub Actions locally (act)"
-    packages:
-      brew: act
   - id: ocrmypdf
     desc: "OCR for PDFs (ocrmypdf)"
     packages:
@@ -138,7 +118,6 @@ capabilities:
     desc: "Ripgrep (fast search)"
     packages:
       brew: ripgrep
-    # The VS Code template points todo-tree at rg only while this capability is active.
     adopt_if_present: "{{ homebrew_prefix }}/bin/rg"
   - id: bun
     desc: "Bun (JS runtime & package manager)"
@@ -170,11 +149,6 @@ capabilities:
     desc: "Tectonic (self-contained LaTeX engine)"
     packages:
       brew: tectonic
-  - id: gemini-cli
-    desc: "Gemini CLI"
-    packages:
-      brew: gemini-cli
-    adopt_if_present: "{{ homebrew_prefix }}/bin/gemini"
   - id: crane
     desc: "crane (container registry / image tool)"
     packages:
@@ -204,17 +178,6 @@ capabilities:
       - src: scripts/orphan_finder
         dest: "{{ home_dir }}/.local/bin/orphan_finder"
         executable: true
-  - id: 1password
-    desc: "1Password"
-    packages:
-      cask: 1password
-    # A reminder, not a login check: 1Password's signed-in state has no readable marker.
-    reminders: ["Open 1Password and sign in"]
-  - id: vscode
-    desc: "Visual Studio Code"
-    packages:
-      cask: visual-studio-code
-    adopt_if_present: "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
   - id: firefox
     desc: "Firefox browser"
     packages:
@@ -304,24 +267,10 @@ capabilities:
     desc: "Obsidian notes"
     packages:
       cask: obsidian
-  - id: postman
-    desc: "Postman API client"
-    packages:
-      cask: postman
   - id: notunes
     desc: "noTunes (prevent Apple Music)"
     packages:
       cask: notunes
-  - id: lm-studio
-    desc: "LM Studio (local LLMs)"
-    packages:
-      cask: lm-studio
-  - id: gcloud
-    desc: "Google Cloud SDK (gcloud CLI)"
-    packages:
-      cask: gcloud-cli
-    # Homebrew location, not the deprecated ~/google-cloud-sdk.
-    adopt_if_present: "{{ homebrew_prefix }}/share/google-cloud-sdk"
   - id: orcaslicer
     desc: "OrcaSlicer (3D print slicer)"
     packages:
@@ -330,53 +279,10 @@ capabilities:
     desc: "KiCad (EDA / PCB design)"
     packages:
       cask: kicad
-  - id: antigravity
-    desc: "Antigravity (Google AI IDE)"
-    packages:
-      cask: antigravity
   - id: opencode-desktop
     desc: "OpenCode Desktop (GUI companion to the OpenCode CLI)"
     packages:
       cask: opencode-desktop
-  # One all-or-nothing group. Other layers add their own id, never this one: same-id capabilities replace, not extend.
-  - id: vscode-extensions
-    desc: "VS Code: extension pack (all or nothing)"
-    requires: vscode
-    extensions:
-      vscode: >-
-        charliermarsh.ruff
-        esbenp.prettier-vscode
-        eamodio.gitlens
-        github.vscode-github-actions
-        github.vscode-pull-request-github
-        ms-python.python
-        ms-python.vscode-pylance
-        hashicorp.terraform
-        redhat.vscode-yaml
-        shinichi-takii.sql-bigquery
-        sqlfluff.vscode-sqlfluff
-        gruntfuggly.todo-tree
-        samuelcolvin.jinjahtml
-        christian-kohler.path-intellisense
-        fill-labs.dependi
-        grapecity.gc-excelviewer
-        mechatroner.rainbow-csv
-        moshfeu.compare-folders
-        ms-toolsai.jupyter
-        ms-toolsai.jupyter-keymap
-        ms-toolsai.jupyter-renderers
-        ms-toolsai.vscode-jupyter-cell-tags
-        ms-toolsai.vscode-jupyter-slideshow
-        pkief.material-icon-theme
-        randomfractalsinc.vscode-data-preview
-        tamasfe.even-better-toml
-        tomoki1207.pdf
-        ms-vscode-remote.remote-containers
-        aaron-bond.better-comments
-        chrmarti.regex
-        dvirtz.parquet-viewer
-        johnpapa.vscode-peacock
-        george-alisson.html-preview-vscode
   # Graphical package manager over pacman/AUR/flatpak. In the CachyOS repos;
   # on plain Arch it is in the AUR (key `aur:`).
   - id: shelly

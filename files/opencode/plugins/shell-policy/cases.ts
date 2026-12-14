@@ -114,7 +114,7 @@ export const cases: [string, string[]][] = [
   ["ps -o pid,command", []],
   ["ps -o pid,etime,command", []],
   ["git show --stat | head", []],
-  ["bq ls | head -60", []],
+  ["docker ps | head -60", []],
   ["prek run 2>&1 | tail -n 8", []],
   ["git diff | grep -c foo", []],
   ["git log --oneline | sed -n 5p", []],

@@ -71,7 +71,6 @@
     { "action": "shell", "resource": "uniq *", "effect": "allow" },
     { "action": "shell", "resource": "jq *", "effect": "allow" },
     { "action": "shell", "resource": "column *", "effect": "allow" },
-    { "action": "shell", "resource": "terraform fmt *", "effect": "allow" },
     { "action": "shell", "resource": "brew list *", "effect": "allow" },
     { "action": "shell", "resource": "brew info *", "effect": "allow" },
     { "action": "shell", "resource": "brew outdated *", "effect": "allow" },
@@ -84,9 +83,6 @@
     { "action": "shell", "resource": "launchctl list *", "effect": "allow" },
     { "action": "shell", "resource": "launchctl print *", "effect": "allow" },
     { "action": "shell", "resource": "uv tool list *", "effect": "allow" },
-    { "action": "shell", "resource": "gcloud logging read *", "effect": "allow" },
-    { "action": "shell", "resource": "gcloud batch jobs describe *", "effect": "allow" },
-    { "action": "shell", "resource": "gcloud batch jobs list *", "effect": "allow" },
 
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },
@@ -192,7 +188,9 @@
     { "action": "shell", "resource": "go vet *", "effect": "allow" },
     { "action": "shell", "resource": "shellcheck *", "effect": "allow" },
     { "action": "shell", "resource": "ruff check *", "effect": "allow" },
-    { "action": "shell", "resource": "terraform validate *", "effect": "allow" },
+{% for rule in opencode_permissions_extra %}
+    {{ rule | tojson }},
+{% endfor %}
 
     { "action": "shell", "resource": "sort *-o*", "effect": "deny" },
     { "action": "shell", "resource": "git log *--output*", "effect": "deny" },

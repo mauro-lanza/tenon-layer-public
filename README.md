@@ -14,15 +14,14 @@ Shareable baseline that any adopter can use as-is or fork.
 | `vars/Darwin.yml`, `vars/Linux.yml` | Per-platform values, merged only on that platform: package baselines, zsh paths, macOS `defaults`, scheduled jobs, the login shell. See "Platforms" below |
 | `templates/zshrc.j2` | `~/.zshrc`. The orchestrator ships none of its own — without this file no shell config is deployed at all |
 | `files/shell/*.zsh[.j2]` | Snippets deployed into `~/.zsh/`, sourced by `zshrc` in filename order. A `# cs:requires-capability: <id>` line gates a snippet on a capability |
-| `presets.yml` | Named starting points (`full`, `minimal`) offered before the per-item prompts |
+| `presets.yml` | Named starting points (`minimal`, `developer`) offered before the per-item prompts |
 | `files/p10k.zsh` | Powerlevel10k prompt config. Runs in `nerdfont-v3` mode with segment icons on, so the Nerd Font (cask `font-meslo-lg-nerd-font`, pacman `ttf-meslo-nerd`) is a genuine baseline dependency — set MesloLGS NF as the terminal profile font once, or the icons render as tofu |
-| `templates/vscode/settings.json.j2` | VS Code user settings, named by this layer's `extension_managers` entry (`settings_key`) |
 | `templates/zed/settings.json.j2` | Zed settings — deployed by the `zed` capability's `config:` bundle |
 | `templates/opencode.jsonc.j2` | opencode CLI config — deployed by the `opencode` capability's `config:` bundle |
 | `templates/scripts/*.j2` | Standalone scripts deployed to `~/.local/bin` by their capability |
 | `scripts/check.sh` | This layer's gate. Lints the scripts and runs the opencode plugin tests |
 
-There is no `zed` role, `opencode` role or `dbt` role — config-only tools are
+There is no `zed` role or `opencode` role — config-only tools are
 data. A capability declares `config: [{ src, dest }]` and the generic
 `capability_configs` role deploys it, so adding one needs no orchestrator change.
 
@@ -73,7 +72,7 @@ its own platform, and hold everything that differs:
 |---|---|---|
 | Packages | `packages_baseline.brew`/`.cask`, `packages_cask_adopt` | `packages_baseline.pacman` |
 | zsh | `zsh_theme`, `zsh_plugins`, `zsh_path_prepend`, `zsh_env` (Homebrew paths) | `zsh_theme`, `zsh_plugins` (`/usr/share` paths) |
-| Other | `extension_managers` (VS Code), `macos_defaults`, `scheduled_agents`, `git_editor`/`editor_command` | `shell_login_shell: /usr/bin/zsh`, `git_editor`/`editor_command` (Zed is `zeditor`) |
+| Other | `macos_defaults`, `scheduled_agents`, `git_editor`/`editor_command` | `shell_login_shell: /usr/bin/zsh`, `git_editor`/`editor_command` (Zed is `zeditor`) |
 
 So `zshrc.j2` and the snippets carry no platform conditions: they render plain
 values, and each machine gets a file naming only its own paths. A capability
@@ -91,19 +90,6 @@ Two things worth knowing when editing:
   shadows the managed one. It is numbered `00-` so it loads before the snippets
   that prepend to PATH.
 
-### mariadb-connector-c
-
-The `mariadb-connector-c` capability is the MySQL/MariaDB C client library (headers
-and `mysql_config`, no server), in no preset. It is keg-only, so `mysql_config` is
-not on PATH; export it for the one command that builds `mysqlclient` from source:
-
-```bash
-PATH="$(brew --prefix)/opt/mariadb-connector-c/bin:$PATH" uv sync
-```
-
-No shell snippet ships for it: a permanent PATH entry for a build-only dependency
-is impossible to attribute later.
-
 ### Shell snippet numbering
 
 Snippets are sourced in lexical filename order, so the prefix *is* the
@@ -112,10 +98,9 @@ dependency declaration. Numbers are spaced by 10 to leave room to insert.
 | Prefix | Snippet | Why here |
 |---|---|---|
 | `00` | `path` | Owns PATH order; must run first |
-| `10` | `editor` | Needs `code`/`zed` on PATH to resolve `$EDITOR` |
+| `10` | `editor` | Needs `zed` on PATH to resolve `$EDITOR` |
 | `20` | `aliases` | Plain definitions |
 | `30` | `functions` | Plain definitions |
-| `50` | `gcloud` | Prepends to PATH |
 | `60` | `nvm` | Prepends to PATH |
 
 Two snippets must never share a prefix: ties are broken alphabetically, which

@@ -25,7 +25,7 @@ the edit result confirms it.
 ## Shell
 
 Legitimate uses: `git`, `gh`, `make`, test runners, package managers, build tools,
-and service CLIs (`bq`, `gcloud`, `terraform`, `docker`, `kubectl`). Passing a
+and service CLIs (`gh`, `docker`, `make`). Passing a
 commit or PR body on stdin (`git commit -F -`, `gh pr create --body-file -`) is
 fine, as is `python -c` or `jq` to analyse CLI output.
 
@@ -62,7 +62,7 @@ three files, use `edit`.
 
 ## Side effects
 
-- Reads through `gcloud`, `gh`, `bq` or `terraform plan` are fine when auth is
+- Reads through `gh` or `docker inspect` are fine when auth is
   already set up. Ask before anything that mutates remote state, runs a long job
   against shared data, or restarts a server or process.
 - When a permitted destructive command fails, report it; never substitute a

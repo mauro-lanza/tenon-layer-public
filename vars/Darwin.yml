@@ -26,27 +26,15 @@ packages_baseline:
     - font-meslo-lg-nerd-font
 
 # ─── Editor (git core.editor, $EDITOR); keyed by the `editor` answer ─────────
-git_editor: "{{ {'vscode': 'code --wait', 'zed': 'zed --wait', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
-editor_command: "{{ {'vscode': 'code', 'zed': 'zed', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
+git_editor: "{{ {'zed': 'zed --wait', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
+editor_command: "{{ {'zed': 'zed', 'none': ''}.get(tenon_answers.editor | default(''), '') }}"
 
 # Casks safe to `--adopt`; protected-payload casks can lose the existing app on failure.
 packages_cask_adopt:
   - rectangle
-  - visual-studio-code
   - firefox
   - discord
   - spotify
-
-# ─── Editor extensions (extensions role) ─────────────────────────────────────
-# Extensions live in the `vscode-extensions` capability; the engine names no editor.
-extension_managers:
-  - id: vscode
-    capability: vscode
-    binary: "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-    list_args: [--list-extensions]
-    install_args: [--install-extension]
-    settings_key: vscode/settings.json
-    settings_dest: "{{ home_dir }}/Library/Application Support/Code/User/settings.json"
 
 # ─── zsh (read by templates/zshrc.j2 and files/shell/00-path.zsh.j2) ─────────
 zsh_theme: "{{ homebrew_prefix }}/share/powerlevel10k/powerlevel10k.zsh-theme"

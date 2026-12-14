@@ -22,11 +22,8 @@ questions:
   - id: editor
     type: select
     desc: "Default editor (git core.editor and $EDITOR)"
-    default: vscode
+    default: zed
     options:
-      - value: vscode
-        desc: "Visual Studio Code"
-        implies: [vscode]
       - value: zed
         desc: "Zed"
         implies: [zed]

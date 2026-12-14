@@ -57,7 +57,7 @@ it to agent-written code. The checklist is shared with `repo-review`: read
    - Deployed code: read-only logs, metrics and executions. Measure resource
      concerns instead of guessing; trace incidents (a stale lock, a timeout) back to
      the code that caused them.
-   - Deployment and orchestration in other repos (infra, scheduler, DAG): what is
+   - Deployment and orchestration in other repos (infra, scheduler, pipeline): what is
      actually deployed and scheduled, on which branch, versus what the docs claim.
 5. **Second opinion.** Send an independent reviewer (Sonnet; Opus for security or
    architecture changes, or when the user asks) the code, the notes and the

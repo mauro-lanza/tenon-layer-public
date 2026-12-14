@@ -83,5 +83,5 @@ If the user gave constraints or non-goals, they override everything below.
 
 - `references/criteria.md`: the ranked checklist with the reason for each item.
 - `references/anti-patterns.md`: what goes wrong in reviews; read before reporting.
-- `references/layouts.md`: per-stack layout preferences and their confidence.
+- `references/layouts.md`: per-stack layout preferences and their confidence. If `references/layouts-work.md` exists, read it too.
 - `references/report-template.md`: output formats.

@@ -66,7 +66,7 @@ the signal that would move it back; with no force, the §5 defaults apply.
 - Modules that depend on each other's internals (dict shapes, paths, env vars)
   belong in one.
 - Acyclic, one-directional imports.
-- Names stable where something outside the repo references them (DAG ids,
+- Names stable where something outside the repo references them (job ids,
   resource addresses, image paths).
 - Justify any move with usage counts and real consumers, never with "tidier".
 - Prefer the layout that leaves existing mechanisms (globs, load order, derived

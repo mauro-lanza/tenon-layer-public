@@ -20,7 +20,7 @@
 ## Branches
 
 - Names follow the tracker's generated form, ticket key first
-  (`DATA-123-short-slug`). Use the key from the user or the current branch; never
+  (`PROJ-123-short-slug`). Use the key from the user or the current branch; never
   invent one.
 - One concern per branch and PR. If the work splits, propose the split instead of
   bundling.

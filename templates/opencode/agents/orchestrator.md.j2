@@ -33,10 +33,9 @@ permissions:
   - { action: shell, resource: "gh search *", effect: allow }
   - { action: shell, resource: "gh api *", effect: allow }
   - { action: shell, resource: "gh auth status *", effect: allow }
-  - { action: shell, resource: "gcloud auth list *", effect: allow }
-  - { action: shell, resource: "gcloud config get *", effect: allow }
-  - { action: shell, resource: "bq ls --max_results=1*", effect: allow }
-  - { action: shell, resource: "terraform version*", effect: allow }
+{% for rule in orchestrator_permissions_extra %}
+  - { action: {{ rule.action }}, resource: "{{ rule.resource }}", effect: {{ rule.effect }} }
+{% endfor %}
   - { action: shell, resource: "date*", effect: allow }
   - { action: shell, resource: "git log *--output*", effect: deny }
   - { action: shell, resource: "git diff *--output*", effect: deny }

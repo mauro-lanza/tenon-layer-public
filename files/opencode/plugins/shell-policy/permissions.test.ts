@@ -22,13 +22,13 @@ const rule = (resource: string, effect: Rule["effect"]): Rule => ({ resource, ef
 function templateRules(): Rule[] {
   const source = readFileSync(new URL("../../../../templates/opencode.jsonc.j2", import.meta.url), "utf8")
   const start = source.indexOf('"permissions": [') + '"permissions": '.length
-  const block = source.slice(start, source.indexOf("\n  ]", start) + 4)
+  const block = source.slice(start, source.indexOf("\n  ]", start) + 4).replace(/^\s*\{[%{].*$/gm, "")
   const entries: { action: string; resource: string; effect: Rule["effect"] }[] = JSON.parse(block)
   return entries.filter((e) => e.action === "shell").map((e) => rule(e.resource, e.effect))
 }
 
 function orchestratorRules(): Rule[] {
-  const source = readFileSync(new URL("../../agents/orchestrator.md", import.meta.url), "utf8")
+  const source = readFileSync(new URL("../../../../templates/opencode/agents/orchestrator.md.j2", import.meta.url), "utf8")
   const frontmatter = source.split("\n---\n")[0]
   const entries = [...frontmatter.matchAll(/^\s*- \{ action: shell, resource: "(.*)", effect: (\w+) \}$/gm)]
   return entries.map((m) => rule(m[1], m[2] as Rule["effect"]))
@@ -184,10 +184,10 @@ test("remote mutations ask in the template and stay denied for the orchestrator"
 
 test("read-only additions allow and their mutating neighbours do not", () => {
   const [template, orchestrator] = [sets[0][1], orchestratorRules()]
-  for (const command of ["head -n 5", "tail -3", "tail -n 20", "launchctl list", "launchctl print gui/501/x", "uv tool list", "gcloud logging read 'severity>=ERROR' --limit 5", "gcloud batch jobs describe j", "gcloud batch jobs list", "gh search code x"]) {
+  for (const command of ["head -n 5", "tail -3", "tail -n 20", "launchctl list", "launchctl print gui/501/x", "uv tool list", "gh search code x"]) {
     expect(decide(template, command)).toBe("allow")
   }
-  for (const command of ["tail -f x.log", "tail -F x.log", "tail -fn 5 x.log", "tail -qf x.log", "tail --follow x.log", "launchctl bootout gui/501/x", "launchctl unload x", "uv tool install x", "uv tool uninstall x", "gcloud batch jobs delete j", "gcloud batch jobs submit j", "gcloud logging write l m"]) {
+  for (const command of ["tail -f x.log", "tail -F x.log", "tail -fn 5 x.log", "tail -qf x.log", "tail --follow x.log", "launchctl bootout gui/501/x", "launchctl unload x", "uv tool install x", "uv tool uninstall x"]) {
     expect(decide(template, command)).toBe("ask")
   }
   for (const command of ["git describe --tags", "git remote -v", "gh repo view o/r --json name", "gh search code x --repo o/r"]) {

@@ -1,6 +1,5 @@
 name: public
 schema_version: 2
 description: >-
-  Shareable content: baseline Homebrew tools, VS Code extensions + settings,
-  the zsh Powerlevel10k prompt, Zed and opencode configs, and a generic optional
+  Shareable content: baseline Homebrew tools, the zsh Powerlevel10k prompt, Zed and opencode configs, and a generic optional
   tools catalog. Safe to make public.
