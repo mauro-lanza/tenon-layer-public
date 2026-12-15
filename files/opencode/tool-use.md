@@ -25,7 +25,7 @@ the edit result confirms it.
 ## Shell
 
 Legitimate uses: `git`, `gh`, `make`, test runners, package managers, build tools,
-and service CLIs (`gh`, `docker`, `make`). Passing a
+and service CLIs such as `docker`. Passing a
 commit or PR body on stdin (`git commit -F -`, `gh pr create --body-file -`) is
 fine, as is `python -c` or `jq` to analyse CLI output.
 
