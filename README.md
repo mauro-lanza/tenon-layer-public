@@ -17,7 +17,7 @@ Shareable baseline that any adopter can use as-is or fork.
 | `presets.yml` | Named starting points (`minimal`, `developer`) offered before the per-item prompts |
 | `files/p10k.zsh` | Powerlevel10k prompt config. Runs in `nerdfont-v3` mode with segment icons on, so the Nerd Font (cask `font-meslo-lg-nerd-font`, pacman `ttf-meslo-nerd`) is a genuine baseline dependency — set MesloLGS NF as the terminal profile font once, or the icons render as tofu |
 | `templates/zed/settings.json.j2` | Zed settings — deployed by the `zed` capability's `config:` bundle |
-| `templates/opencode.jsonc.j2` | opencode CLI config — deployed by the `opencode` capability's `config:` bundle |
+| `templates/opencode.jsonc.j2` | opencode CLI config — deployed by the `opencode` capability; add-ons `opencode-orchestrator`, `opencode-review`, `opencode-usage` and `opencode-context-indicator` own their files, and this template and `templates/opencode/cli.json.j2` gate on the active ids |
 | `templates/scripts/*.j2` | Standalone scripts deployed to `~/.local/bin` by their capability |
 | `scripts/check.sh` | This layer's gate. Lints the scripts and runs the opencode plugin tests |
 

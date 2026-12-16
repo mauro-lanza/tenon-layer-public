@@ -60,8 +60,6 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/workflow.md"
       - src: opencode/services/base.md
         dest: "{{ home_dir }}/.config/opencode/services/base.md"
-      - src: opencode/agents/orchestrator.md
-        dest: "{{ home_dir }}/.config/opencode/agents/orchestrator.md"
       - src: opencode/plugins/shell-policy/index.ts
         dest: "{{ home_dir }}/.config/opencode/plugins/shell-policy/index.ts"
       - src: opencode/plugins/shell-policy/policy.ts
@@ -72,6 +70,22 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/plugins/shell-policy/vendor/unbash.js"
       - src: opencode/plugins/shell-policy/vendor/LICENSE
         dest: "{{ home_dir }}/.config/opencode/plugins/shell-policy/vendor/LICENSE"
+      - src: opencode/commands/correct.md
+        dest: "{{ home_dir }}/.config/opencode/commands/correct.md"
+      - src: opencode/commands/reflect.md
+        dest: "{{ home_dir }}/.config/opencode/commands/reflect.md"
+      - src: opencode/commands/pr-status.md
+        dest: "{{ home_dir }}/.config/opencode/commands/pr-status.md"
+  - id: opencode-orchestrator
+    desc: "OpenCode orchestrator agent"
+    requires: opencode
+    config:
+      - src: opencode/agents/orchestrator.md
+        dest: "{{ home_dir }}/.config/opencode/agents/orchestrator.md"
+  - id: opencode-usage
+    desc: "OpenCode usage-report plugin"
+    requires: opencode
+    config:
       - src: opencode/plugins/usage-report/index.ts
         dest: "{{ home_dir }}/.config/opencode/plugins/usage-report/index.ts"
       - src: opencode/plugins/usage-report/report.ts
@@ -88,10 +102,18 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/plugins/usage-report/shell.ts"
       - src: opencode/plugins/usage-report/MIGRATION.md
         dest: "{{ home_dir }}/.config/opencode/plugins/usage-report/MIGRATION.md"
+  - id: opencode-context-indicator
+    desc: "OpenCode context-indicator TUI plugin"
+    requires: opencode
+    config:
       - src: opencode/plugins/context-indicator/tui.tsx
         dest: "{{ home_dir }}/.config/opencode/plugins/context-indicator/tui.tsx"
       - src: opencode/plugins/context-indicator/indicator.ts
         dest: "{{ home_dir }}/.config/opencode/plugins/context-indicator/indicator.ts"
+  - id: opencode-review
+    desc: "OpenCode repo-review and pr-review skills"
+    requires: opencode
+    config:
       - src: opencode/skills/repo-review/SKILL.md
         dest: "{{ home_dir }}/.config/opencode/skills/repo-review/SKILL.md"
       - src: opencode/skills/repo-review/references/criteria.md
@@ -104,12 +126,6 @@ capabilities:
         dest: "{{ home_dir }}/.config/opencode/skills/repo-review/references/report-template.md"
       - src: opencode/skills/pr-review/SKILL.md
         dest: "{{ home_dir }}/.config/opencode/skills/pr-review/SKILL.md"
-      - src: opencode/commands/correct.md
-        dest: "{{ home_dir }}/.config/opencode/commands/correct.md"
-      - src: opencode/commands/reflect.md
-        dest: "{{ home_dir }}/.config/opencode/commands/reflect.md"
-      - src: opencode/commands/pr-status.md
-        dest: "{{ home_dir }}/.config/opencode/commands/pr-status.md"
   - id: ocrmypdf
     desc: "OCR for PDFs (ocrmypdf)"
     packages:

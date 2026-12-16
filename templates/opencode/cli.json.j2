@@ -11,11 +11,11 @@
   },
   "session": {
     "verbosity": "medium"
-  },
+  }{% if 'opencode-context-indicator' in tenon_active_capabilities %},
   "plugins": [
     {
       "package": "./plugins/context-indicator",
       "options": { "warn": 100000, "alert": 150000 }
     }
-  ]
+  ]{% endif %}
 }

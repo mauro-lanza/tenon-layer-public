@@ -9,7 +9,9 @@
   },
   "tool_output": { "max_lines": 800, "max_bytes": 24000 },
   "update": "notify",
+{% if 'opencode-orchestrator' in tenon_active_capabilities %}
   "default_agent": "orchestrator",
+{% endif %}
   "experimental": { "todo": true },
   "automations": false,
   "worktree": { "directory": "../worktrees" },
@@ -19,7 +21,7 @@
     "check": {
       "description": "Run the repo's check script and report the result",
       "template": "Run the current repo's documented gate (AGENTS.md, CONTRIBUTING.md, Makefile or scripts/check.sh) and report the final line, plus any failures with their cause."
-    },
+    }{% if 'opencode-review' in tenon_active_capabilities %},
     "review": {
       "description": "Review with the repo-review skill",
       "template": "Use the repo-review skill to review $ARGUMENTS (default: the current repo)."
@@ -27,7 +29,7 @@
     "pr-review": {
       "description": "Review someone else's PR with the pr-review skill",
       "template": "Use the pr-review skill to review $ARGUMENTS."
-    }
+    }{% endif %}
   },
   "instructions": [
     "~/.config/opencode/code-style.md",

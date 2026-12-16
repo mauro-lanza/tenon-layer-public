@@ -29,5 +29,9 @@ presets:
       - check-merged-branches
       - crane
       - opencode
+      - opencode-orchestrator
+      - opencode-review
+      - opencode-usage
+      - opencode-context-indicator
       - opencode-desktop
       - zed
